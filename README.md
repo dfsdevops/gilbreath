@@ -1,6 +1,8 @@
 # The Gilbreath Principle
 
-Open [index.html](index.html) in a browser. The visualization runs offline without a build step or server.
+[Open the interactive visualization](https://gilbreath.dfsdevops.com/)
+
+To use it offline, open `index.html` in your browser. No build step or server is required.
 
 ## Try a shuffle
 
