@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102724">
+  <meta name="description" content="Experiment with the Gilbreath principle by changing the cut, packet order, and interleaving of a deck of cards.">
+  <title>The Gilbreath Principle</title>
+  <style>
+    :root{color-scheme:dark;--bg:#101b19;--surface:#162521;--felt:#16352e;--line:#ffffff19;--text:#f0eee5;--muted:#a5b4a8;--lime:#d9ee91;--ink:#23342d;--red:#b63143;--cream:#f3efe2;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 var(--sans);background-image:radial-gradient(ellipse at 85% 0%,#2d493735,transparent 50%)}button,input,select{font:inherit}button,select,input[type=range],input[type=checkbox]{cursor:pointer}button,a,input,select,summary{-webkit-tap-highlight-color:transparent}button{color:inherit}button:disabled{opacity:.35;cursor:not-allowed}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--lime);outline-offset:4px}a{color:var(--lime);text-underline-offset:4px}button{touch-action:manipulation}button svg{width:17px;height:17px;flex-shrink:0;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}button:not(:disabled){transition:background .15s,border-color .15s,transform .15s}button:not(:disabled):active{transform:translateY(1px)}[hidden]{display:none!important}
+    .page{max-width:1440px;margin:0 auto;padding:28px 48px 30px}
+    .intro{margin:0 0 20px}
+    .intro h1{margin:0 0 6px;font:normal clamp(26px,3vw,36px)/1.2 Georgia,serif;letter-spacing:-.6px}
+    .intro p{margin:0;color:var(--muted);font-size:14px}
+    .modebar{display:flex;margin-bottom:20px}.modes{display:flex;gap:5px;padding:5px;background:#ffffff05;border:1px solid var(--line);border-radius:9px}.mode{border:0;background:transparent;padding:10px 17px;border-radius:5px;font-size:13px;color:var(--muted)}.mode span{font:10px var(--mono);opacity:.65;margin-right:9px}.mode[aria-pressed=true]{background:var(--lime);color:var(--ink);box-shadow:0 2px 8px #0001}.mode:hover:not([aria-pressed=true]){background:#fff08}.workspace{display:grid;grid-template-columns:246px minmax(0,1fr);border:1px solid #8bac7d2b;border-radius:13px;overflow:hidden;background:var(--surface);box-shadow:0 20px 70px #0002}.controls{border-right:1px solid var(--line);padding:24px 22px;min-width:0}.control-section+.control-section{margin-top:24px;padding-top:24px;border-top:1px solid var(--line)}.control-title{display:flex;align-items:center;gap:9px;margin:0 0 17px;font-size:13px;font-weight:550}.section-number{color:var(--lime);font:10px var(--mono);opacity:.8}.field{display:block;margin-top:16px}.field-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px;font-size:12px}.value{font:11px var(--mono);color:var(--lime);white-space:nowrap}.select{width:100%;padding:9px 29px 9px 10px;border:1px solid #fff2;background:#0d1a1680;border-radius:5px;color:var(--text);font-size:12px;min-height:37px}.select option{background:var(--surface)}input[type=range]{display:block;width:100%;height:16px;margin:6px 0;accent-color:var(--lime)}.range-ends{display:flex;justify-content:space-between;font:10px var(--mono);color:var(--muted)}.check{display:flex;gap:9px;align-items:center;font-size:12px;cursor:pointer;margin-top:14px}.check input{accent-color:var(--lime);width:15px;height:15px;margin:0}.control-help{font-size:11px;color:var(--muted);line-height:1.6;margin:8px 0 0}.primary{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:17px;min-height:42px;border:1px solid var(--lime);border-radius:5px;background:var(--lime);color:var(--ink);font-size:12px;font-weight:650}.primary:hover{background:#e8f7b2}.draw-controls{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}.secondary{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:#ffffff06;border:1px solid #ffffff24;padding:8px 10px;border-radius:5px;font-size:12px;min-height:36px}.secondary:hover:not(:disabled){background:#ffffff11;border-color:#ffffff45}.draw-controls button{font:11px var(--mono);padding:8px 4px}.draw-controls .packet-letter{color:var(--lime)}.manual-select{margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11px}.manual-select select{width:65px;min-height:30px;padding:4px 8px}.small-link{border:0;border-bottom:1px solid #d9ee9155;border-radius:0;padding:1px 0;color:var(--lime);background:transparent;font-size:11px;min-height:24px}.options-inline{display:flex;justify-content:space-between;gap:12px;align-items:center}.options-inline .check{margin:0}.color-key{display:flex;gap:4px;margin-top:12px}.color-key i{width:15px;height:4px;border-radius:2px;background:var(--group-color)}
+    .table{padding:23px 26px 0;min-width:0;position:relative;background:radial-gradient(ellipse at 50% 35%,#284f394a,transparent 80%),var(--felt);background-image:radial-gradient(ellipse at 50% 35%,#284f394a,transparent 80%),url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.035' d='M0 0h180v180H0z'/%3E%3C/svg%3E")}.row-label{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px}.row-label h2{font-size:12px;font-weight:500;margin:0;display:flex;align-items:center;gap:9px}.stage-index{color:var(--muted);font:10px var(--mono)}.row-label .annotation{color:var(--muted);font:10px var(--mono);text-align:right}.original{display:flex;flex-wrap:wrap;gap:4px;position:relative;margin-bottom:7px}.mini-card{width:25px;flex:1 0 21px;max-width:39px;height:42px;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:2px 0 4px;border:0;border-radius:3px;background:var(--cream);color:var(--ink);position:relative;box-shadow:0 2px 3px #0002;isolation:isolate}.mini-card .symbol{font:18px/1.1 Georgia,serif}.mini-card .origin{font:9px/1.5 var(--mono);opacity:.65}.mini-card.red{color:var(--red)}.mini-card:after,.playing-card:after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--group-color,transparent);border-radius:0 0 3px 3px;z-index:1}.mini-card.is-cut{margin-right:10px}.mini-card.is-cut:before{content:"";position:absolute;right:-8px;top:-4px;bottom:-5px;border-right:1px dashed var(--lime)}.mini-card.used{background:#e7eddc21;color:#e0e9da9c;box-shadow:none}.mini-card.selected,.playing-card.selected{outline:2px solid var(--lime);outline-offset:2px;z-index:2}.dimmed{opacity:.22!important}.no-colors .mini-card:after,.no-colors .playing-card:after{background:transparent}.no-colors .group{--group-color:#bdd0bd!important}.original-meta{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font:10px var(--mono);margin-top:9px}.cut-tag{color:var(--lime)}.bridge{display:flex;align-items:center;justify-content:center;gap:10px;color:#bed2b077;font:10px var(--mono);padding:15px 0 13px}.bridge:before,.bridge:after{content:"";height:1px;max-width:100px;flex:1;background:linear-gradient(90deg,transparent,#d5e5b930)}.bridge:after{transform:scaleX(-1)}.packets{display:grid;grid-template-columns:1fr 1fr;gap:24px}.packet{min-width:0}.packet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;gap:8px}.packet-label{font-size:11px;display:flex;align-items:center;gap:8px}.packet-letter{display:inline-grid;place-items:center;width:21px;height:21px;font:11px var(--mono);border:1px solid #b0c69d40;border-radius:4px;color:var(--lime)}.packet-caption{color:var(--muted);font:9px var(--mono);letter-spacing:.3px}.packet-cards{display:flex;flex-wrap:wrap;align-content:flex-start;gap:4px;min-height:48px}.packet-cards .mini-card{flex:0 0 25px;height:39px}.packet-cards .mini-card .symbol{font-size:17px}.packet-cards .mini-card.next{transform:translateY(-3px);box-shadow:0 0 0 1.5px var(--lime),0 4px 12px #0004}.empty-packet{display:flex;align-items:center;color:var(--muted);font-size:11px;min-height:39px}.packet-foot{margin-top:8px;color:var(--muted);font:10px var(--mono)}.output-stage{border-top:1px solid #d5e5b922;margin-top:21px;padding-top:19px}.group-toggle{display:flex;gap:2px;padding:3px;border:1px solid #d7e6cd25;border-radius:5px}.group-toggle button{font:10px var(--mono);padding:5px 9px;border:0;background:transparent;border-radius:3px;color:var(--muted)}.group-toggle button[aria-pressed=true]{background:#e6edcb19;color:var(--text)}.group-toggle button:hover{color:var(--text)}.output{display:flex;flex-wrap:wrap;gap:12px 10px;align-content:flex-start;min-height:234px;padding:4px 0 10px}.group{border:1px solid color-mix(in srgb,var(--group-color),transparent 58%);border-radius:7px;background:color-mix(in srgb,var(--group-color),transparent 93%);padding:7px 7px 6px;transition:opacity .18s,border-color .18s;position:relative;max-width:100%}.group.active{border-color:var(--group-color);box-shadow:0 0 0 1px var(--group-color)}.group-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;background:transparent;border:0;color:var(--group-color);padding:0 0 7px;font:9px var(--mono);text-transform:uppercase;letter-spacing:.7px;text-align:left}.group-heading:hover{filter:brightness(1.2)}.group-heading .validity{font-size:10px;letter-spacing:0}.group.invalid{border-style:dashed}.group.invalid .validity{color:#ffc3b6}.group-cards{display:flex;flex-wrap:wrap;gap:4px}.playing-card{width:43px;height:61px;flex:0 0 43px;position:relative;display:grid;place-items:center;border:0;border-radius:4px;background:var(--cream);color:var(--ink);padding:0;box-shadow:0 3px 4px #0002;isolation:isolate;transition:opacity .18s}.playing-card.red{color:var(--red)}.playing-card .symbol{font:27px Georgia,serif;padding-bottom:3px}.playing-card .corner{position:absolute;top:4px;left:5px;font:9px var(--mono)}.playing-card .source{position:absolute;bottom:7px;right:5px;font:8px var(--mono);opacity:.65}.playing-card .origin{position:absolute;bottom:7px;left:5px;font:8px var(--mono);opacity:.55}.playing-card.unrevealed{background:repeating-linear-gradient(45deg,#d7e6cd05 0px,#d7e6cd05 2px,transparent 2px,transparent 6px);box-shadow:none;border:1px solid #d7e6cd13;color:#a6b9a04d}.playing-card.unrevealed:after{display:none}.playing-card.unrevealed .symbol{font:14px Georgia,serif}.playing-card.arriving{animation:arrive .32s cubic-bezier(.2,.7,.2,1) both}.sequence-mode{gap:5px;min-height:234px}.sequence-mode .playing-card{margin-bottom:4px}.ungrouped{--group-color:#9aa99b;border-style:dashed;opacity:.65}.reading-note{font:10px var(--mono);color:var(--muted);margin:0 0 14px}.result-line{display:flex;align-items:flex-start;gap:10px;min-height:52px;padding:12px 0 16px;border-top:1px solid #d5e5b922;font-size:12px}.result-dot{width:6px;height:6px;border-radius:50%;background:var(--lime);box-shadow:0 0 9px #d9ee9140;flex-shrink:0;margin-top:6px}.result-line[data-state=broken] .result-dot{background:#ffa994}.result-text{color:#dbe5d4}.result-text strong{color:var(--lime);font-weight:500}.result-text small{display:block;font-size:10px;color:var(--muted);margin-top:2px}.transport{display:flex;align-items:center;gap:10px;margin:0 -26px;padding:13px 20px;background:#081c1780;border-top:1px solid #d5e5b922}.icon-button{display:grid;place-items:center;width:31px;height:31px;flex:0 0 31px;background:transparent;border:1px solid #d5e5b933;border-radius:50%;padding:6px}.icon-button:hover:not(:disabled){background:#ffffff14}.play{background:var(--lime);border-color:var(--lime);color:var(--ink);width:36px;height:36px;flex-basis:36px}.play:hover:not(:disabled){background:#e8f7b2}.scrubber{flex:1;min-width:30px}.transport input{margin:0}.progress-label{font:10px var(--mono);color:var(--muted);white-space:nowrap;min-width:48px;text-align:center}.speed{border:0;background:transparent;color:var(--muted);font:10px var(--mono);width:53px;padding:5px 0}.speed option{background:var(--surface)}
+    .under-table{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin:17px 0 0}.legend-note{color:var(--muted);font-size:11px;margin:0;display:flex;gap:8px;align-items:center}.legend-swatch{display:flex;gap:2px;flex-shrink:0}.legend-swatch i{width:5px;height:10px;border-radius:1px;background:#e7b88b}.legend-swatch i:nth-child(2){background:#9cbbef}.legend-swatch i:nth-child(3){background:#cab1e4}.shortcuts{font:10px var(--mono);color:var(--muted);white-space:nowrap}kbd{font:9px var(--mono);padding:2px 5px;background:#fff05;border:1px solid var(--line);border-radius:3px}.explanation{margin-top:29px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.explanation summary{padding:17px 0;cursor:pointer;list-style:none;display:flex;justify-content:space-between;font-size:12px}.explanation summary:after{content:"+";font:18px var(--mono);color:var(--lime)}.explanation[open] summary:after{content:"−"}.explanation-body{display:grid;grid-template-columns:1fr 1fr;gap:38px;padding:0 0 24px;color:var(--muted);font-size:12px}.explanation-body h3{font-weight:500;color:var(--text);font-size:13px;margin:0 0 9px}.explanation-body p{margin:0 0 12px}.explanation-body p:last-child{margin-bottom:0}
+    .footer{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 24px;margin-top:20px;font-size:12px}
+    .footer h2{font:inherit;font-weight:500;margin:0}
+    .footer a{color:var(--muted)}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}@keyframes arrive{from{opacity:0;transform:translateY(-14px) rotate(-5deg)}to{opacity:1;transform:none}}
+    .table{display:flex;flex-direction:column}.output-stage{flex:1;display:flex;flex-direction:column}.output{flex:1}.mobile-controls-bar{display:none}
+    @media(min-width:1280px){.playing-card{width:48px;flex-basis:48px;height:68px}.playing-card .symbol{font-size:30px}.output{min-height:246px}.workspace{grid-template-columns:256px minmax(0,1fr)}.controls{padding:25px}.table{padding-top:25px}.group-cards{gap:5px}}
+    @media(max-width:1050px){.page{padding:23px 28px}.workspace{grid-template-columns:218px minmax(0,1fr)}.controls{padding:21px 17px}.table{padding:21px 18px 0}.transport{margin:0 -18px;padding:13px 14px;gap:7px}.playing-card{width:38px;flex-basis:38px;height:57px}.group{padding:6px}.output{gap:9px}.packets{gap:17px}.shortcuts{display:none}}
+    @media(max-width:760px){.page{padding:20px}.workspace{display:flex;flex-direction:column}.controls{display:grid;grid-template-columns:1fr 1fr;gap:22px;padding:20px;border-right:0;border-bottom:1px solid var(--line)}.control-section+.control-section{margin:0;padding:0;border:0}.control-section:last-child{grid-column:1/-1;padding-top:16px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:10px 22px;align-items:center}.control-section:last-child .control-title{margin:0;grid-column:1/-1}.control-section:last-child .field{margin:0}.control-section:last-child .color-key{margin-top:8px}.control-section:last-child .control-help{margin:0}.control-title{margin-bottom:12px}.table{padding:22px 20px 0}.transport{margin:0 -20px}.output{min-height:200px}.packets{gap:20px}.row-label .annotation{font-size:9px}.playing-card{width:43px;flex-basis:43px;height:61px}.explanation-body{gap:22px}.original{gap:4px}.mini-card{min-width:22px}.footer{line-height:1.8}}
+    @media(max-width:440px){.page{padding:16px 12px 22px}.modebar{margin-bottom:15px}.modes{width:100%}.mode{flex:1;padding:10px 7px;font-size:11px}.mode span{margin-right:4px}.controls{padding:18px 14px;gap:18px 16px}.control-title{font-size:12px;gap:6px}.field-head{font-size:11px;gap:6px}.value{font-size:10px}.select{padding-left:8px;font-size:11px}.control-help{font-size:10px}.check{font-size:11px;gap:7px}.primary{font-size:11px;gap:5px}.control-section:last-child{column-gap:16px}.table{padding:18px 12px 0}.row-label{gap:8px}.row-label h2{font-size:11px;gap:7px}.row-label .annotation{max-width:125px}.packets{gap:13px}.packet-caption{font-size:8px}.packet-label{gap:5px;font-size:10px}.packet-cards .mini-card{width:23px;flex-basis:23px}.playing-card{width:37px;flex-basis:37px;height:56px}.playing-card .symbol{font-size:25px}.group{padding:6px}.group-cards{gap:4px}.output{gap:9px 8px;min-height:210px}.group-heading{font-size:8px;letter-spacing:.4px}.transport{margin:0 -12px;padding:12px 10px;gap:6px}.transport .icon-button{width:29px;height:29px;flex-basis:29px}.transport .play{width:34px;height:34px;flex-basis:34px}.progress-label{min-width:38px;font-size:9px}.speed{width:45px;font-size:9px}.explanation-body{grid-template-columns:1fr;gap:20px}.footer{flex-direction:column;gap:6px}.under-table{margin-top:13px}.legend-note{font-size:10px}.original-meta,.packet-foot,.reading-note{font-size:9px}.result-line{font-size:11px}.result-text small{font-size:10px}}
+    @media(pointer:coarse){.mode,.secondary,.primary,.group-toggle button,.small-link{min-height:44px}.group-heading{min-height:32px}.transport .icon-button{width:40px;height:40px;flex-basis:40px}.check{min-height:32px}.select,.speed{font-size:16px}.packet-cards{gap:5px}.mini-card{min-height:44px}.original{gap:5px}.playing-card{min-width:40px;flex-basis:40px}.transport{flex-wrap:wrap}.speed{width:60px}.scrubber{min-width:65px}input[type=range]{height:25px}}
+    @media(max-width:760px){.mobile-controls-bar{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);gap:10px}.mobile-controls-bar span{font:10px var(--mono);color:var(--muted)}.mobile-controls-bar button{min-height:38px;font-size:11px;white-space:nowrap}.controls{display:none}.controls-open .controls{display:grid}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+    /* Three-column interleave: packet order on the outside, result order in the middle. */
+    .flow-controls{margin:17px 0 20px}.flow-controls .transport{margin:0;padding:11px 13px;border:1px solid #d5e5b922;border-radius:7px;background:#081c1755}.flow-controls .result-line{padding:10px 0 0;border:0;min-height:46px}
+    .flow-stage{flex:1;padding-bottom:20px}.flow-stage>.row-label{margin-bottom:22px}.flow-headings,.card-flow{--source-width:94px;--center-width:162px;display:grid;grid-template-columns:var(--source-width) minmax(20px,1fr) var(--center-width) minmax(20px,1fr) var(--source-width);max-width:820px;width:100%;margin-left:auto;margin-right:auto}.flow-headings{align-items:start;margin-bottom:15px}.flow-heading{min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center}.flow-heading-a{grid-column:1}.flow-heading-center{grid-column:3}.flow-heading-b{grid-column:5}.flow-heading h3{font-size:12px;font-weight:500;letter-spacing:.3px;margin:0;display:flex;align-items:center;gap:7px;white-space:nowrap}.flow-heading .packet-caption{font-size:10px;min-height:15px}.flow-heading .secondary{width:100%;min-height:31px;font:11px var(--mono);padding:5px}.flow-heading-center h3{color:var(--lime)}.flow-heading-center .direction{font:11px var(--mono);color:var(--muted);margin-top:8px}.card-flow{position:relative;isolation:isolate;align-items:stretch}.flow-column-a{grid-column:1}.flow-column-center{grid-column:3}.flow-column-b{grid-column:5}.flow-column-a,.flow-column-b{display:flex;flex-direction:column;min-width:0;z-index:2;padding:11px 0}.card-flow .packet-cards{display:flex;flex-direction:column;flex:1;justify-content:space-between;flex-wrap:nowrap;gap:7px;min-height:0}.card-flow .packet-cards .mini-card{width:100%;max-width:none;min-width:0;height:29px;min-height:29px;flex:0 0 29px;flex-direction:row;justify-content:space-between;padding:0 15px;border:1px solid #fff2;border-radius:4px;background:var(--cream);box-shadow:0 2px 5px #0002}.card-flow .packet-cards .mini-card .symbol{font-size:21px;line-height:1}.card-flow .packet-cards .mini-card .origin{font:11px var(--mono);opacity:.8}.card-flow .packet-cards .mini-card.used{background:#eeeedecc;color:var(--ink);opacity:.83}.card-flow .packet-cards .mini-card.used.red{color:var(--red)}.card-flow .packet-cards .mini-card.next{transform:none;box-shadow:0 0 0 2px var(--lime),0 0 15px #d9ee9120}.card-flow .mini-card:after{width:4px;height:auto;top:-1px;bottom:-1px;left:-1px;right:auto;border-radius:4px 0 0 4px}.card-flow .flow-column-b .mini-card:after{left:auto;right:-1px;border-radius:0 4px 4px 0}
+    .card-flow .output{display:flex;flex-direction:column;flex-wrap:nowrap;gap:11px;min-height:0;align-items:stretch;padding:0;z-index:2}.card-flow .group{flex:0 0 auto;padding:10px 7px 7px;border-radius:6px;border-color:color-mix(in srgb,var(--group-color),transparent 30%);background:color-mix(in srgb,var(--group-color),var(--felt) 92%);overflow:visible}.card-flow .group-heading{position:absolute;left:9px;top:-8px;width:auto;min-height:0;height:15px;display:flex;flex-direction:row;gap:7px;align-items:center;background:var(--felt);padding:0 4px;font:9px/1 var(--mono);letter-spacing:.7px;border-radius:2px;z-index:3}.card-flow .group-heading .validity{font-size:10px}.card-flow .group-cards{display:flex;flex-direction:column;flex-wrap:nowrap;gap:4px}.destination-row{display:flex;align-items:center;gap:7px;position:relative;min-width:0}.destination-position{width:18px;flex:0 0 18px;font:10px var(--mono);color:var(--muted);text-align:center}.card-flow .playing-card{width:auto;min-width:0;height:29px;min-height:29px;flex:1 1 auto;display:flex;align-items:center;justify-content:center;margin:0;padding:0;border-radius:3px;box-shadow:0 2px 5px #0002}.card-flow .playing-card .symbol{font:21px/1 Georgia,serif;padding:0}.card-flow .playing-card .corner{display:none}.card-flow .playing-card .origin{left:7px;top:50%;bottom:auto;transform:translateY(-50%);font:10px var(--mono);opacity:.8}.card-flow .playing-card .source{right:6px;top:50%;bottom:auto;transform:translateY(-50%);font:9px var(--mono);opacity:.7}.card-flow .playing-card:after{height:3px}.card-flow .playing-card.unrevealed .symbol{font:15px Georgia,serif}.card-flow .playing-card.arriving{animation:flow-arrive .25s ease-out both}.card-flow .output.sequence-mode{padding:11px 8px;gap:8px;border-left:1px solid #ffffff10;border-right:1px solid #ffffff10}.flow-footings{display:flex;justify-content:space-between;gap:10px;max-width:820px;margin:12px auto 0}.flow-footings .packet-foot{margin:0;font-size:10px}.flow-stage .reading-note{margin:20px 0 0;text-align:center;font-size:10px;line-height:1.7}.flow-arrows{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:1}.flow-arrow{fill:none;stroke-width:1.4;opacity:.66;transition:opacity .15s;vector-effect:non-scaling-stroke}.flow-arrow.focused{opacity:1;stroke-width:2.2}.flow-arrow.dimmed{opacity:.07!important}.flow-arrow.new-arrow{animation:flow-line-in .3s ease-out both}.flow-source-dot{opacity:.9}.flow-source-dot.dimmed{opacity:.07!important}.flow-stage .packet-letter{width:22px;height:22px}.packet-order-note{font:10px var(--mono);color:var(--muted)}
+    @keyframes flow-arrive{from{opacity:.3;transform:translateX(var(--arrival-x,0px))}to{opacity:1;transform:translateX(0)}}@keyframes flow-line-in{from{stroke-dasharray:4 5;opacity:.15}to{opacity:.85}}
+    @media(max-width:1050px){.flow-headings,.card-flow{--source-width:72px;--center-width:145px}.card-flow .packet-cards .mini-card{padding:0 10px}.flow-headings .flow-heading h3{font-size:11px;gap:5px}.flow-stage .packet-letter{width:19px;height:19px}.card-flow .destination-row{gap:4px}.card-flow .group{padding-left:5px;padding-right:5px}}
+    @media(max-width:760px){.flow-headings,.card-flow{--source-width:82px;--center-width:156px}.flow-controls .transport{margin:0}.flow-stage{padding-bottom:20px}.flow-controls{margin-top:17px}.card-flow .packet-cards .mini-card,.card-flow .playing-card{height:32px;min-height:32px}.card-flow .packet-cards .mini-card{flex-basis:32px}}
+    @media(max-width:440px){.flow-headings,.card-flow{--source-width:48px;--center-width:122px;grid-template-columns:var(--source-width) minmax(12px,1fr) var(--center-width) minmax(12px,1fr) var(--source-width)}.flow-heading h3{font-size:11px!important}.flow-heading h3 .packet-word{display:none}.flow-heading .packet-caption{font-size:9px;line-height:1.5}.flow-heading-center .direction{font-size:10px}.flow-heading .secondary{font-size:10px;min-height:35px;padding:4px 1px}.flow-headings{margin-bottom:17px}.card-flow .packet-cards .mini-card{padding:0 4px}.card-flow .packet-cards .mini-card .symbol{font-size:18px}.card-flow .packet-cards .mini-card .origin{font-size:10px}.card-flow .playing-card .symbol{font-size:19px}.card-flow .playing-card .origin{left:4px;font-size:9px}.card-flow .playing-card .source{right:4px;font-size:8px}.card-flow .group{padding:10px 4px 6px}.destination-position{width:15px;flex-basis:15px;font-size:9px}.card-flow .destination-row{gap:3px}.card-flow .group-heading{font-size:9px;left:7px}.flow-stage .reading-note{font-size:9px}.flow-footings .packet-foot{font-size:9px}.flow-controls .transport{padding:9px 7px;gap:5px}.flow-controls .result-line{min-height:53px}.flow-stage>.row-label{margin-bottom:20px}}
+    @media(prefers-reduced-motion:reduce){.card-flow .playing-card.arriving,.flow-arrow.new-arrow{animation:none}}
+    .conflict-note{display:flex;align-items:flex-start;gap:8px;margin:-8px 0 19px;color:#d5dfcf;font-size:11px;line-height:1.6}.conflict-key{display:inline-grid;place-items:center;flex:0 0 16px;width:16px;height:16px;margin-top:1px;background:#a82637;border:1px solid #ff8492;border-radius:3px;color:#fff1ed;font:12px/1 var(--mono)}.conflict-note small{display:block;color:var(--muted);font-size:10px}.card-flow .packet-cards .mini-card.is-conflict{border-color:#ff667b;background:#f1bec2;box-shadow:0 0 0 1.5px #ef4f65;color:var(--ink)}.card-flow .packet-cards .mini-card.is-conflict.red{color:var(--red)}.card-flow .packet-cards .mini-card.is-conflict:after{background:#ef4f65}.conflict-mark{position:absolute;right:-6px;top:-7px;display:grid;place-items:center;width:14px;height:14px;background:#ab2335;color:#fff2ee;border:1px solid #ff8c9a;border-radius:50%;font:11px/1 var(--mono);z-index:3}.card-flow .group.forming{box-shadow:0 0 0 1px var(--group-color)}
+    @media(max-width:440px){.conflict-note{font-size:10px;margin-top:-5px;gap:6px}.conflict-note small{font-size:9px}}
+  </style>
+</head>
+<body>
+<div class="page" id="gilbreath-lab">
+  <header class="intro">
+    <h1>The Gilbreath Principle</h1>
+    <p>Use the controls below to experiment with different shuffle configurations.</p>
+  </header>
+  <div class="modebar">
+    <div class="modes" role="group" aria-label="Gilbreath principle">
+      <button class="mode" type="button" id="classic" aria-pressed="true"><span>01</span>Original</button>
+      <button class="mode" type="button" id="generalized" aria-pressed="false"><span>02</span>Generalized</button>
+    </div>
+  </div>
+  <main class="workspace">
+    <div class="mobile-controls-bar"><span id="mobile-summary">24 cards · groups of 2</span><button type="button" class="secondary" id="toggle-controls" aria-expanded="false" aria-controls="shuffle-controls">Adjust shuffle +</button></div>
+    <aside class="controls" id="shuffle-controls" aria-label="Shuffle controls">
+      <section class="control-section"><h2 class="control-title"><span class="section-number">01</span> Deck setup</h2>
+        <label class="field" id="cycle-field" hidden><span class="field-head"><span>Repeating pattern</span><span class="value" id="cycle-value">4 types</span></span><select class="select" id="cycle"><option value="3">3 symbols · ○ △ □</option><option value="4" selected>4 suits · ♠ ♥ ♣ ♦</option><option value="5">5 ESP symbols</option><option value="6">6 ranks · A to 6</option></select></label>
+        <label class="field"><span class="field-head"><span>Deck size</span><span class="value" id="deck-value">24 cards</span></span><select class="select" id="repeats"><option value="4">4 repetitions · 8 cards</option><option value="6">6 repetitions · 12 cards</option><option value="8">8 repetitions · 16 cards</option><option value="12" selected>12 repetitions · 24 cards</option></select></label>
+        <label class="field"><span class="field-head"><span>Cut position</span><span class="value" id="cut-value">A 11 / B 13</span></span><input id="cut" type="range" min="1" max="23" value="11" aria-label="Cut after card"><span class="range-ends"><span>1</span><span id="cut-max">23</span></span></label>
+        <label class="check"><input type="checkbox" id="reverse" checked>Reverse packet A</label><p class="control-help" id="reverse-note"></p>
+      </section>
+      <section class="control-section"><h2 class="control-title"><span class="section-number">02</span> Shuffle</h2>
+        <label class="field"><span class="field-head"><span>Interleaving style</span></span><select class="select" id="strategy"><option value="random">Random</option><option value="alternate">One from each · A B A B</option><option value="clumps">Three from each · A A A B B B</option><option value="a-first">All A, then all B</option><option value="b-first">All B, then all A</option><option value="manual">Manual</option></select></label>
+        <label class="field" id="bias-field"><span class="field-head"><span>Favor a packet</span><span class="value" id="bias-value">Balanced</span></span><input id="bias" type="range" min="5" max="95" value="50" aria-label="Preference for packet A"><span class="range-ends"><span>More B</span><span>More A</span></span></label>
+        <button class="primary" id="shuffle" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h3c4 0 8 10 12 10h3m-4-4 4 4-4 4M3 17h3c1.5 0 3-1.5 4.5-3.5M14 9.5C15.5 8 16.5 7 18 7h3m-4-4 4 4-4 4"/></svg><span id="shuffle-label">Shuffle again</span></button>
+        <div class="manual-select"><label for="drop-count">Cards per manual drop</label><select class="select" id="drop-count"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+        <p class="control-help" id="manual-note">Rewind, then use Drop A or Drop B above the columns.</p>
+      </section>
+      <section class="control-section"><h2 class="control-title"><span class="section-number">03</span> Grouping</h2>
+        <div><label class="check"><input type="checkbox" id="colors" checked>Color-code the groups</label><div class="color-key" aria-hidden="true" id="color-key"></div></div>
+        <label class="field"><span class="field-head"><span>Group offset</span><span class="value" id="offset-value">0 cards</span></span><input id="offset" type="range" min="0" max="1" value="0" aria-label="Skip cards before the first group"></label>
+        <p class="control-help">The offset sets how many cards to skip before the first group.</p>
+        <button class="small-link" id="clear-focus" type="button" hidden>Clear group focus ×</button>
+      </section>
+    </aside>
+    <section class="table" aria-label="Interactive card table">
+      <div class="row-label"><h2><span class="stage-index">01</span> The ordered deck</h2><span class="annotation" id="pattern-label">♥ ♠ repeating</span></div>
+      <div class="original" id="original" role="group" aria-label="Original cards, read left to right"></div>
+      <div class="original-meta"><span>TOP → BOTTOM</span><span class="cut-tag" id="cut-label">CUT AFTER 11</span></div>
+      <div class="bridge" id="bridge">split & reverse A</div>
+      <div class="flow-controls" id="flow-controls"></div>
+      <section class="flow-stage" aria-label="Packet A and packet B interleaved into the center sequence">
+        <div class="row-label"><h2><span class="stage-index">02</span> Interleaving</h2><div class="group-toggle" role="group" aria-label="Result display"><button type="button" id="view-groups" aria-pressed="true">Groups</button><button type="button" id="view-sequence" aria-pressed="false">Sequence</button></div></div>
+        <div class="conflict-note"><span class="conflict-key" aria-hidden="true">×</span><div><span id="conflict-note" role="status" aria-live="polite" aria-atomic="true">Red marks cards that would repeat a type in the group being formed.</span><small>Only the top remaining card in each packet can be dealt next.</small></div></div>
+        <div class="flow-headings">
+          <div class="flow-heading flow-heading-a"><h3><span class="packet-word">Packet</span><span class="packet-letter">A</span></h3><span class="packet-caption" id="a-direction">Reversed</span><button class="secondary" type="button" id="draw-a" aria-label="Drop cards from packet A">Drop A →</button><span class="packet-caption" id="a-count"></span></div>
+          <div class="flow-heading flow-heading-center"><h3>Combined</h3><span class="packet-caption">The final sequence</span><span class="direction">TOP ↓ BOTTOM</span></div>
+          <div class="flow-heading flow-heading-b"><h3><span class="packet-word">Packet</span><span class="packet-letter">B</span></h3><span class="packet-caption">Original order</span><button class="secondary" type="button" id="draw-b" aria-label="Drop cards from packet B">← Drop B</button><span class="packet-caption" id="b-count"></span></div>
+        </div>
+        <div class="card-flow" id="card-flow">
+          <svg class="flow-arrows" id="flow-arrows" aria-hidden="true"></svg>
+          <div class="flow-column-a"><div class="packet-cards" id="packet-a" role="group" aria-label="Packet A, read top to bottom in drawing order"></div></div>
+          <div class="output flow-column-center" id="output" aria-label="Combined sequence, read top to bottom"></div>
+          <div class="flow-column-b"><div class="packet-cards" id="packet-b" role="group" aria-label="Packet B, read top to bottom in drawing order"></div></div>
+        </div>
+        <div class="flow-footings"><span class="packet-foot" id="a-foot"></span><span class="packet-foot" id="b-foot"></span></div>
+        <p class="reading-note" id="reading-note">Arrows follow each card. Colored boxes enclose the groups.</p>
+      </section>
+      <div class="result-line" id="result-line"><span class="result-dot" aria-hidden="true"></span><div class="result-text" id="status" role="status" aria-live="polite" aria-atomic="true"></div></div>
+      <div class="transport"><button class="icon-button" id="rewind" type="button" aria-label="Rewind shuffle" title="Rewind"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14M19 5 8 12l11 7Z"/></svg></button><button class="icon-button" id="back" type="button" aria-label="Step back one card" title="Previous card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button><button class="icon-button play" id="play" type="button" aria-label="Replay shuffle" title="Play or pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7Z"/></svg></button><button class="icon-button" id="next" type="button" aria-label="Step forward one card" title="Next card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button><label class="scrubber"><span class="sr-only">Cards revealed</span><input type="range" id="progress" min="0" max="24" value="24"></label><span class="progress-label" id="progress-label">24 / 24</span><label><span class="sr-only">Playback speed</span><select class="speed" id="speed"><option value="1100">0.5×</option><option value="550" selected>1×</option><option value="275">2×</option><option value="110">5×</option></select></label></div>
+    </section>
+  </main>
+  <div class="under-table"><p class="legend-note"><span class="legend-swatch" aria-hidden="true"><i></i><i></i><i></i></span>Group colors follow cards back to their source. Click a group to trace it.</p><span class="shortcuts"><kbd>Space</kbd> play / pause &nbsp; <kbd>←</kbd> <kbd>→</kbd> step</span></div>
+  <details class="explanation">
+    <summary>How the Gilbreath principle works</summary>
+    <div class="explanation-body">
+      <div>
+        <h3>Original principle</h3>
+        <p>Start with alternating red and black cards. Cut the deck and reverse packet A. The two cards next to the cut are now on top of the packets. They have opposite colors.</p>
+        <p>Draw either card. The next card from either packet will be the other color. This repeats for pairs 1–2, 3–4, and so on. Cards 2 and 3 can still have the same color.</p>
+      </div>
+      <div>
+        <h3>Generalized principle</h3>
+        <p>Start with a repeating pattern of <i>k</i> distinct types, such as the four suits. After the cut and reversal, each draw extends the run of original positions by one card on either side of the cut.</p>
+        <p>The first <i>k</i> cards cover one full cycle. The first 2<i>k</i> cards cover two cycles, so the second group must also contain one of each type. The same reasoning applies to every group of <i>k</i> cards.</p>
+      </div>
+    </div>
+  </details>
+  <footer class="footer" aria-labelledby="reading-title">
+    <h2 id="reading-title">Further reading</h2>
+    <a href="https://en.wikipedia.org/wiki/Gilbreath_shuffle" target="_blank" rel="noreferrer">Gilbreath shuffle on Wikipedia ↗</a>
+    <a href="https://www.scientificamerican.com/blog/observations/a-quarter-century-of-recreational-m-2010-05-26/" target="_blank" rel="noreferrer">Martin Gardner on the original principle ↗</a>
+    <a href="https://www.tcs.tifr.res.in/~ramprasad/assets/slides/2025-07-07-gilbreath.pdf#page=54" target="_blank" rel="noreferrer">The generalized principle ↗</a>
+  </footer>
+</div>
+<script id="gilbreath-model">
+/* Pure model, also exercised by tests/gilbreath.test.cjs. Card ids are original positions. */
+const Gilbreath = (() => {
+  function deck(k, repeats) {
+    return Array.from({length:k * repeats}, (_, id) => ({id, type:id % k}));
+  }
+  function split(cards, cut, reverse = true) {
+    const a = cards.slice(0, cut);
+    return {A:reverse ? a.reverse() : a, B:cards.slice(cut)};
+  }
+  function route(a, b, strategy = 'random', bias = .5, random = Math.random) {
+    const result = []; let last = 'B', streak = 3;
+    while (a + b > 0) {
+      let from;
+      if (!a) from = 'B';
+      else if (!b) from = 'A';
+      else if (strategy === 'a-first') from = 'A';
+      else if (strategy === 'b-first') from = 'B';
+      else if (strategy === 'alternate') from = last === 'A' ? 'B' : 'A';
+      else if (strategy === 'clumps') from = streak >= 3 ? (last === 'A' ? 'B' : 'A') : last;
+      else from = random() < (a * bias) / (a * bias + b * (1 - bias)) ? 'A' : 'B';
+      streak = from === last ? streak + 1 : 1; last = from;
+      result.push(from); if (from === 'A') a--; else b--;
+    }
+    return result;
+  }
+  function interleave(packets, choices) {
+    const index = {A:0, B:0};
+    return choices.map(from => {
+      if (!packets[from] || index[from] >= packets[from].length) throw new Error('Invalid interleave: exhausted packet ' + from);
+      return {...packets[from][index[from]++], from};
+    });
+  }
+  function groups(cards, k, offset = 0) {
+    const result = [];
+    for (let start = offset; start < cards.length; start += k) {
+      const block = cards.slice(start, start + k);
+      result.push({start, cards:block, complete:block.length === k, valid:block.length === k && new Set(block.map(c => c.type)).size === k});
+    }
+    return result;
+  }
+  function formingGroup(cards, k, cursor, offset = 0) {
+    if (cursor <= offset || cursor >= cards.length || (cursor - offset) % k === 0) return null;
+    const index = Math.floor((cursor - offset) / k), start = offset + index * k;
+    // An ungrouped remainder does not promise a complete set of k types.
+    if (start + k > cards.length) return null;
+    const presentTypes = new Set(cards.slice(start,cursor).map(c => c.type));
+    const conflicts = new Set(cards.slice(cursor).filter(c => presentTypes.has(c.type)).map(c => c.id));
+    return {index,start,presentTypes,conflicts};
+  }
+  return {deck, split, route, interleave, groups, formingGroup};
+})();
+</script>
+<script>
+(() => {
+  'use strict';
+  const root = document.getElementById('gilbreath-lab');
+  const $ = id => root.querySelector('#' + id);
+  const groupColors = ['#eebc8d','#9fc4f2','#ccb2ed','#b9d992','#efaabf','#8bd0c6','#e9d383','#b3b9f0','#d7bcaa','#94c6a0','#e7a897','#9bcad8'];
+  const patterns = {
+    2:[{symbol:'♥',name:'red',red:true},{symbol:'♠',name:'black'}],
+    3:[{symbol:'○',name:'circle'},{symbol:'△',name:'triangle',red:true},{symbol:'□',name:'square'}],
+    4:[{symbol:'♠',name:'spades'},{symbol:'♥',name:'hearts',red:true},{symbol:'♣',name:'clubs'},{symbol:'♦',name:'diamonds',red:true}],
+    5:[{symbol:'○',name:'circle'},{symbol:'+',name:'cross'},{symbol:'≋',name:'waves'},{symbol:'□',name:'square'},{symbol:'☆',name:'star'}],
+    6:['A','2','3','4','5','6'].map(symbol => ({symbol,name:'rank ' + symbol}))
+  };
+  const state = {mode:'classic',k:2,repeats:8,cut:7,reverse:true,strategy:'random',bias:.5,offset:0,colors:true,view:'groups',cursor:16,route:[],selected:null,selectedCard:null,playing:false,timer:null,arrival:-1};
+  let cards, packets, output, membership, groupInfo, forming;
+  const svg = path => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + path + '"/></svg>';
+  const color = group => groupColors[group % groupColors.length];
+  function compute() {
+    cards = Gilbreath.deck(state.k, state.repeats);
+    packets = Gilbreath.split(cards, state.cut, state.reverse);
+    output = Gilbreath.interleave(packets, state.route);
+    groupInfo = Gilbreath.groups(output, state.k, state.offset);
+    membership = new Map();
+    groupInfo.forEach((g, i) => { if (g.complete) g.cards.forEach(c => membership.set(c.id, i)); });
+  }
+  function newRoute() {
+    state.route = Gilbreath.route(state.cut, state.k * state.repeats - state.cut, state.strategy, state.bias);
+  }
+  function stop() {
+    clearTimeout(state.timer); state.timer = null; state.playing = false;
+  }
+  function clearSelection() { state.selected = null; state.selectedCard = null; }
+  function resetDeck(animate = false) {
+    stop(); clearSelection(); state.arrival = -1;
+    state.cut = Math.max(1, Math.min(state.cut, state.k * state.repeats - 1));
+    state.offset = Math.min(state.offset, state.k - 1);
+    newRoute(); state.cursor = 0; compute(); render();
+    if (animate && state.strategy !== 'manual') play();
+  }
+  function cardMarkup(card, {mini = false, used = false, next = false, cut = false, position = -1, ghost = false, conflict = false} = {}) {
+    const type = patterns[state.k][card.type];
+    const group = membership.get(card.id);
+    const hasColor = state.colors && group !== undefined && (!mini || output.findIndex(c => c.id === card.id) < state.cursor);
+    const dim = state.selected !== null && group !== state.selected && !conflict;
+    const classes = [mini ? 'mini-card' : 'playing-card', type.red ? 'red' : '', used ? 'used' : '', next ? 'next' : '', cut ? 'is-cut' : '', ghost ? 'unrevealed' : '', conflict ? 'is-conflict' : '', dim ? 'dimmed' : '', state.selectedCard === card.id ? 'selected' : '', !mini && !ghost && position === state.arrival ? 'arriving' : ''].filter(Boolean).join(' ');
+    if (ghost) return '<div class="' + classes + '" aria-label="Position ' + (position + 1) + ', not yet dealt"><span class="symbol" aria-hidden="true">·</span></div>';
+    const label = 'Original card ' + (card.id + 1) + ', ' + type.name + (card.from ? ', from packet ' + card.from : '') + (group !== undefined && hasColor ? ', group ' + (group + 1) : '') + (used ? ', already dealt' : '') + (conflict ? ', would repeat a type already in group ' + (forming.index + 1) + (next ? ', available next' : ', farther down the packet') : '') + '. Click to trace.';
+    return '<button type="button" class="' + classes + '" data-card="' + card.id + '" aria-label="' + label + '" aria-pressed="' + (state.selectedCard === card.id) + '"' + (hasColor ? ' style="--group-color:' + color(group) + '"' : '') + '>' +
+      (mini ? '<span class="symbol" aria-hidden="true">' + type.symbol + '</span><span class="origin" aria-hidden="true">' + (card.id + 1) + '</span>' : '<span class="corner" aria-hidden="true">' + type.symbol + '</span><span class="symbol" aria-hidden="true">' + type.symbol + '</span><span class="origin" aria-hidden="true">' + (card.id + 1) + '</span><span class="source" aria-hidden="true">' + card.from + '</span>') + (conflict ? '<span class="conflict-mark" aria-hidden="true">×</span>' : '') + '</button>';
+  }
+  function renderControls() {
+    const n = cards.length;
+    $('classic').setAttribute('aria-pressed', state.mode === 'classic');
+    $('generalized').setAttribute('aria-pressed', state.mode === 'generalized');
+    $('cycle-field').hidden = state.mode === 'classic'; $('cycle').value = state.k;
+    $('cycle-value').textContent = state.k + ' types';
+    $('deck-value').textContent = n + ' cards';
+    $('mobile-summary').textContent = n + ' cards · groups of ' + state.k;
+    Array.from($('repeats').options).forEach(o => { o.textContent = o.value + ' repetitions · ' + (+o.value * state.k) + ' cards'; });
+    $('repeats').value = state.repeats;
+    $('cut').max = n - 1; $('cut').value = state.cut; $('cut-max').textContent = n - 1;
+    $('cut-value').textContent = 'A ' + state.cut + ' / B ' + (n - state.cut);
+    $('cut').setAttribute('aria-valuetext', state.cut + ' cards in A, ' + (n - state.cut) + ' cards in B');
+    $('reverse').checked = state.reverse;
+    $('reverse-note').textContent = state.reverse ? 'Packet A starts with the card just before the cut.' : state.k === 2 && state.cut % 2 === 1 ? 'An odd cut also preserves pairs when the offset is zero.' : 'Without reversal, a group may contain repeats.';
+    $('strategy').value = state.strategy; $('bias').value = state.bias * 100;
+    $('bias-field').hidden = state.strategy !== 'random';
+    $('bias-value').textContent = state.bias === .5 ? 'Balanced' : Math.round((state.bias > .5 ? state.bias : 1 - state.bias) * 100) + '% ' + (state.bias > .5 ? 'A' : 'B') + ' weight';
+    $('shuffle-label').textContent = state.strategy === 'manual' ? 'Start a fresh deal' : 'Shuffle again';
+    $('offset').max = state.k - 1; $('offset').value = state.offset;
+    $('offset-value').textContent = state.offset + (state.offset === 1 ? ' card' : ' cards');
+    $('offset').setAttribute('aria-valuetext', 'Skip ' + state.offset + ' cards before grouping');
+    $('colors').checked = state.colors;
+    $('color-key').innerHTML = groupColors.slice(0,Math.min(state.repeats,8)).map(c => '<i style="--group-color:' + c + '"></i>').join('');
+    $('clear-focus').hidden = state.selected === null && state.selectedCard === null;
+    root.classList.toggle('no-colors', !state.colors);
+  }
+  function renderPackets() {
+    const dealt = new Set(output.slice(0,state.cursor).map(c => c.id));
+    $('original').innerHTML = cards.map(c => cardMarkup(c, {mini:true,cut:c.id === state.cut - 1})).join('');
+    $('pattern-label').textContent = patterns[state.k].map(c => c.symbol).join(' ') + ' repeating';
+    $('cut-label').textContent = 'CUT AFTER ' + state.cut;
+    $('bridge').textContent = state.reverse ? 'split & reverse A' : 'split · no reversal';
+    $('a-direction').textContent = state.reverse ? 'Reversed' : 'Original order';
+    for (const from of ['A','B']) {
+      const p = packets[from], remaining = p.filter(c => !dealt.has(c.id));
+      $(from === 'A' ? 'packet-a' : 'packet-b').innerHTML = p.map(c => cardMarkup(c, {mini:true,used:dealt.has(c.id),next:remaining[0]?.id === c.id,conflict:forming?.conflicts.has(c.id)})).join('');
+      $(from === 'A' ? 'a-count' : 'b-count').textContent = remaining.length + ' / ' + p.length + ' LEFT';
+      $(from === 'A' ? 'a-foot' : 'b-foot').textContent = remaining.length ? from + ' · next: card ' + (remaining[0].id + 1) : from + ' · all cards dealt';
+      $(from === 'A' ? 'draw-a' : 'draw-b').disabled = !remaining.length;
+    }
+    $('manual-note').textContent = state.cursor === cards.length ? 'Rewind to deal manually with Drop A and Drop B.' : state.strategy === 'manual' ? 'Choose a packet or press Play to finish automatically.' : 'Use Drop A or Drop B to switch to manual dealing.';
+    const conflictText = forming ? 'Group ' + (forming.index + 1) + ' already has ' + [...forming.presentTypes].map(type => patterns[state.k][type].symbol).join(' ') + '. ' + (forming.conflicts.size ? 'Red × cards would repeat one of these types.' : 'No remaining card repeats these types.') : 'Red × marks cards that would repeat a type in the group being formed.';
+    if ($('conflict-note').textContent !== conflictText) $('conflict-note').textContent = conflictText;
+  }
+  function renderOutput() {
+    $('view-groups').setAttribute('aria-pressed', state.view === 'groups');
+    $('view-sequence').setAttribute('aria-pressed', state.view === 'sequence');
+    $('output').classList.toggle('sequence-mode', state.view === 'sequence');
+    const makeCard = (c,i) => '<div class="destination-row" data-position="' + (i+1) + '" style="--arrival-x:' + (c.from === 'A' ? '-10px' : '10px') + '"><span class="destination-position" aria-label="Result position ' + (i+1) + '">' + String(i+1).padStart(2,'0') + '</span>' + cardMarkup(c, {position:i,ghost:i >= state.cursor}) + '</div>';
+    if (state.view === 'sequence') $('output').innerHTML = output.map(makeCard).join('');
+    else {
+      const prefix = state.offset ? '<div class="group ungrouped"><div class="group-heading">Skipped</div><div class="group-cards">' + output.slice(0,state.offset).map(makeCard).join('') + '</div></div>' : '';
+      $('output').innerHTML = prefix + groupInfo.map((g,i) => {
+        const seen = Math.max(0,Math.min(g.cards.length,state.cursor - g.start));
+        const ready = g.complete && seen === state.k;
+        const classes = 'group' + (!g.complete ? ' ungrouped' : '') + (ready && !g.valid ? ' invalid' : '') + (forming?.index === i ? ' forming' : '') + (state.selected === i ? ' active' : '') + (state.selected !== null && state.selected !== i ? ' dimmed' : '');
+        const text = !g.complete ? 'Remainder' : 'Group ' + String(i+1).padStart(2,'0');
+        const badge = ready ? g.valid ? '✓' : '×' : seen + '/' + g.cards.length;
+        return '<div class="' + classes + '" style="--group-color:' + color(i) + '"><button type="button" class="group-heading" data-group="' + i + '" aria-pressed="' + (state.selected === i) + '" aria-label="' + text + ', ' + (ready ? g.valid ? 'one of each type' : 'repeated types' : seen + ' of ' + g.cards.length + ' cards dealt') + '. Click to trace."><span>' + text + '</span><span class="validity" aria-hidden="true">' + badge + '</span></button><div class="group-cards">' + g.cards.map((c,j) => makeCard(c,g.start+j)).join('') + '</div></div>';
+      }).join('');
+    }
+    $('reading-note').textContent = 'Numbers on cards = original positions · numbers beside the center = new positions. ' + (state.view === 'groups' ? 'Boxes enclose ' + (state.k === 2 ? 'pairs.' : 'groups of ' + state.k + '.') : 'The same sequence, without group boxes.');
+  }
+  let arrowFrame = null;
+  function queueArrows() {
+    if (arrowFrame !== null) cancelAnimationFrame(arrowFrame);
+    arrowFrame = requestAnimationFrame(() => {arrowFrame = null;renderArrows();});
+  }
+  function renderArrows() {
+    const diagram = $('card-flow'), bounds = diagram.getBoundingClientRect(), layer = $('flow-arrows');
+    if (!bounds.width || !bounds.height) return;
+    layer.setAttribute('viewBox','0 0 ' + bounds.width + ' ' + bounds.height);
+    const palette = [...groupColors,'#bac9b7'];
+    const defs = '<defs>' + palette.map((c,i) => '<marker id="flow-tip-' + i + '" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 .5 6 3.5 0 6.5" fill="none" stroke="' + c + '" stroke-width="1.3" stroke-linejoin="round"/></marker>').join('') + '</defs>';
+    const paths = output.slice(0,state.cursor).map((card,i) => {
+      const source = $(card.from === 'A' ? 'packet-a' : 'packet-b').querySelector('[data-card="' + card.id + '"]');
+      const target = $('output').querySelector('[data-card="' + card.id + '"]');
+      if (!source || !target) return '';
+      const s = source.getBoundingClientRect(), row = target.closest('.destination-row').getBoundingClientRect();
+      const targetBox = (target.closest('.group') || $('output')).getBoundingClientRect();
+      const left = card.from === 'A', direction = left ? 1 : -1;
+      const x1 = (left ? s.right + 3 : s.left - 3) - bounds.left, y1 = s.top + s.height / 2 - bounds.top;
+      const x2 = (left ? targetBox.left - 3 : targetBox.right + 3) - bounds.left, y2 = row.top + row.height / 2 - bounds.top;
+      const bend = Math.max(6,Math.abs(x2-x1)*.48), group = membership.get(card.id);
+      const paletteIndex = state.colors && group !== undefined ? group % groupColors.length : groupColors.length;
+      const focused = state.selectedCard !== null ? state.selectedCard === card.id : state.selected !== null && group === state.selected;
+      const dim = state.selectedCard !== null ? state.selectedCard !== card.id : state.selected !== null && group !== state.selected;
+      const classes = 'flow-arrow' + (focused ? ' focused' : '') + (dim ? ' dimmed' : '') + (i === state.arrival ? ' new-arrow' : '');
+      return '<path class="' + classes + '" data-flow-card="' + card.id + '" data-from="' + card.from + '" data-flow-group="' + (group ?? '') + '" data-end-x="' + x2 + '" data-end-y="' + y2 + '" d="M' + x1 + ' ' + y1 + ' C' + (x1+direction*bend) + ' ' + y1 + ' ' + (x2-direction*bend) + ' ' + y2 + ' ' + x2 + ' ' + y2 + '" stroke="' + palette[paletteIndex] + '" marker-end="url(#flow-tip-' + paletteIndex + ')"/><circle class="flow-source-dot' + (dim ? ' dimmed' : '') + '" cx="' + x1 + '" cy="' + y1 + '" r="2" fill="' + palette[paletteIndex] + '"/>';
+    }).join('');
+    layer.innerHTML = defs + paths;
+  }
+  function renderStatus() {
+    const finished = groupInfo.filter(g => g.complete && g.start + state.k <= state.cursor);
+    const valid = finished.filter(g => g.valid).length;
+    const broken = valid < finished.length;
+    const guarantee = state.offset === 0 && (state.reverse || state.k === 2 && state.cut % 2 === 1);
+    $('result-line').dataset.state = broken ? 'broken' : 'good';
+    let message, detail;
+    if (state.selectedCard !== null) {
+      const index = output.findIndex(c => c.id === state.selectedCard), c = output[index];
+      const revealed = index < state.cursor;
+      message = 'Original card <strong>' + (c.id + 1) + '</strong> · ' + patterns[state.k][c.type].name + ' · packet ' + c.from;
+      detail = revealed ? 'Now at position ' + (index+1) + (membership.has(c.id) ? ', in group ' + (membership.get(c.id)+1) + '.' : ', outside a complete group.') : 'Waiting in its source packet.';
+    } else if (state.selected !== null) {
+      const g = groupInfo[state.selected], seen = Math.max(0,Math.min(g.cards.length,state.cursor-g.start));
+      const visible = g.cards.slice(0,seen);
+      message = '<strong>Group ' + (state.selected+1) + '</strong> · ' + visible.filter(c => c.from === 'A').length + ' from A + ' + visible.filter(c => c.from === 'B').length + ' from B';
+      detail = visible.length ? 'Original positions: ' + visible.map(c => c.id + 1).join(', ') + (seen < g.cards.length ? ' · still forming.' : '.') : 'This group has not been dealt yet.';
+    } else if (!state.cursor) {
+      message = 'Press <strong>Play</strong> or deal from either packet.';
+      detail = guarantee ? 'Each group of ' + state.k + ' will contain one of each type.' : 'With these settings, groups may contain repeats.';
+    } else if (!finished.length) {
+      message = '<strong>' + state.cursor + '</strong> ' + (state.cursor === 1 ? 'card' : 'cards') + ' dealt · the first group is forming.';
+      detail = state.offset ? 'Skipping the first ' + state.offset + ' cards before grouping.' : 'Wait for all ' + state.k + ' cards before checking a group.';
+    } else {
+      message = '<strong>' + valid + ' / ' + finished.length + ' ' + (state.k === 2 ? 'pairs' : 'groups') + '</strong> contain ' + (state.k === 2 ? 'one red + one black.' : 'one of every type.');
+      detail = broken ? 'Group ' + (finished.findIndex(g => !g.valid) + 1) + ' contains a repeated type.' : guarantee ? 'Select a card to trace its path.' : 'Other shuffles with these settings may produce repeats.';
+    }
+    const html = message + '<small>' + detail + '</small>';
+    if ($('status').innerHTML !== html) $('status').innerHTML = html;
+  }
+  function renderTransport() {
+    $('progress').max = cards.length; $('progress').value = state.cursor;
+    $('progress').setAttribute('aria-valuetext', state.cursor + ' of ' + cards.length + ' cards dealt');
+    $('progress-label').textContent = state.cursor + ' / ' + cards.length;
+    $('back').disabled = state.cursor === 0; $('rewind').disabled = state.cursor === 0 && !state.playing;
+    $('next').disabled = state.cursor === cards.length;
+    $('play').innerHTML = svg(state.playing ? 'M8 5v14M16 5v14' : 'm8 5 11 7-11 7Z');
+    $('play').setAttribute('aria-label', state.playing ? 'Pause shuffle' : state.cursor === cards.length ? 'Replay shuffle' : 'Play shuffle');
+  }
+  function render() {
+    // Restore focus after replacing a card or group button, including during playback.
+    const active = document.activeElement;
+    const focusCard = active && root.contains(active) ? active.dataset.card : undefined;
+    const focusGroup = active && root.contains(active) ? active.dataset.group : undefined;
+    const focusContainer = active?.closest('#original, #packet-a, #packet-b, #output')?.id;
+    forming = Gilbreath.formingGroup(output,state.k,state.cursor,state.offset);
+    renderControls(); renderPackets(); renderOutput(); renderStatus(); renderTransport();queueArrows();
+    if (focusCard !== undefined && focusContainer) $(focusContainer).querySelector('[data-card="' + focusCard + '"]')?.focus({preventScroll:true});
+    else if (focusGroup !== undefined) $('output').querySelector('[data-group="' + focusGroup + '"]')?.focus({preventScroll:true});
+  }
+  function moveTo(cursor, animate = false) {
+    stop(); state.cursor = Math.max(0,Math.min(cards.length,cursor));
+    state.arrival = animate ? state.cursor - 1 : -1; render();
+  }
+  function tick() {
+    if (!state.playing) return;
+    state.cursor++; state.arrival = state.cursor - 1;
+    if (state.cursor >= cards.length) stop();
+    render();
+    if (state.playing) state.timer = setTimeout(tick, +$('speed').value);
+  }
+  function play() {
+    if (state.playing) { stop(); renderTransport(); return; }
+    if (state.cursor >= cards.length) { state.cursor = 0; state.arrival = -1; clearSelection(); }
+    state.playing = true; render(); state.timer = setTimeout(tick, +$('speed').value);
+  }
+  function manualDrop(from) {
+    stop(); const prefix = state.route.slice(0,state.cursor);
+    const remainingA = state.cut - prefix.filter(s => s === 'A').length;
+    const remainingB = cards.length - state.cut - prefix.filter(s => s === 'B').length;
+    const count = Math.min(+$('drop-count').value,from === 'A' ? remainingA : remainingB);
+    if (!count) return;
+    state.strategy = 'manual';
+    state.route = prefix.concat(Array(count).fill(from),Gilbreath.route(remainingA - (from === 'A' ? count : 0),remainingB - (from === 'B' ? count : 0),'random',state.bias));
+    state.cursor += count; state.arrival = state.cursor - 1; clearSelection(); compute(); render();
+  }
+  $('classic').addEventListener('click', () => { if (state.mode === 'classic') return; state.mode = 'classic';state.k = 2;state.repeats = 8;state.cut = 7;state.offset = 0;resetDeck(); });
+  $('toggle-controls').addEventListener('click', () => {const open=root.classList.toggle('controls-open');$('toggle-controls').setAttribute('aria-expanded',open);$('toggle-controls').textContent=open?'Close controls −':'Adjust shuffle +';});
+  $('generalized').addEventListener('click', () => { if (state.mode === 'generalized') return; state.mode = 'generalized';state.k = 4;state.repeats = 4;state.cut = 7;state.offset = 0;resetDeck(); });
+  $('cycle').addEventListener('change', e => {state.k = +e.target.value;state.offset = 0;resetDeck();});
+  $('repeats').addEventListener('change', e => {const ratio = state.cut / cards.length;state.repeats = +e.target.value;state.cut = Math.round(state.k * state.repeats * ratio);resetDeck();});
+  $('cut').addEventListener('input', e => {state.cut = +e.target.value;resetDeck();});
+  $('reverse').addEventListener('change', e => {stop();state.reverse = e.target.checked;clearSelection();state.arrival=-1;compute();render();});
+  $('strategy').addEventListener('change', e => {state.strategy = e.target.value;resetDeck();});
+  $('bias').addEventListener('input', e => {state.bias = +e.target.value / 100;resetDeck();});
+  $('shuffle').addEventListener('click', () => resetDeck(true));
+  $('colors').addEventListener('change', e => {state.colors = e.target.checked;state.arrival=-1;render();});
+  $('offset').addEventListener('input', e => {stop();state.offset = +e.target.value;clearSelection();state.arrival=-1;compute();render();});
+  $('clear-focus').addEventListener('click', () => {clearSelection();state.arrival=-1;render();});
+  $('view-groups').addEventListener('click', () => {state.view = 'groups';state.arrival=-1;render();});
+  $('view-sequence').addEventListener('click', () => {state.view = 'sequence';state.arrival=-1;render();});
+  $('rewind').addEventListener('click', () => {clearSelection();moveTo(0);});
+  $('back').addEventListener('click', () => moveTo(state.cursor-1));
+  $('next').addEventListener('click', () => moveTo(state.cursor+1,true));
+  $('play').addEventListener('click', play);
+  $('progress').addEventListener('input', e => moveTo(+e.target.value));
+  $('speed').addEventListener('change', () => {if (state.playing) {clearTimeout(state.timer);state.timer=setTimeout(tick,+$('speed').value);}});
+  $('draw-a').addEventListener('click', () => manualDrop('A')); $('draw-b').addEventListener('click', () => manualDrop('B'));
+  root.addEventListener('click', e => {
+    const card = e.target.closest('[data-card]'), group = e.target.closest('[data-group]');
+    if (card) {
+      const id = +card.dataset.card;
+      if (state.selectedCard === id) clearSelection();
+      else {state.selectedCard=id;state.selected=membership.get(id) ?? null;}
+      state.arrival=-1;render();
+    } else if (group) {
+      const g=+group.dataset.group;state.selected=state.selected===g?null:g;state.selectedCard=null;state.arrival=-1;render();
+    }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.target.matches('input,select,textarea,button,a,summary') || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.code === 'Space') {e.preventDefault();play();}
+    else if (e.key === 'ArrowLeft') {e.preventDefault();moveTo(state.cursor-1);}
+    else if (e.key === 'ArrowRight') {e.preventDefault();moveTo(state.cursor+1,true);}
+  });
+  document.addEventListener('visibilitychange', () => {if (document.hidden) {stop();renderTransport();}});
+  window.addEventListener('pagehide',stop);
+  $('flow-controls').append(root.querySelector('.transport'),$('result-line'));
+  const flowObserver = new ResizeObserver(queueArrows);
+  flowObserver.observe($('card-flow'));
+  newRoute();compute();render();
+})();
+</script>
+</body>
+</html>
